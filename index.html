@@ -546,13 +546,13 @@
           <div class="tc-item">Прописка в ЧР</div>
         </div></div>
         <div class="field-wrap">
-          <div class="field-label">Стоимость товара <span class="field-hint" id="priceHint">от 20 000 до 1 500 000 ₽</span></div>
+          <div class="field-label">Стоимость товара <span class="field-hint" id="priceHint">от 15 000 до 1 500 000 ₽</span></div>
           <div class="input-box">
-            <input type="text" inputmode="numeric" id="price" placeholder="0" autocomplete="off" value="20 000" />
+            <input type="text" inputmode="numeric" id="price" placeholder="0" autocomplete="off" value="15 000" />
             <span class="input-currency">₽</span>
           </div>
-          <div class="field-error" id="priceError">Стоимость товара должна быть не менее 20 000₽</div>
-          <input type="range" id="priceSlider" class="sber-slider" min="20000" max="1500000" value="20000" step="1000" style="margin-top:8px" />
+          <div class="field-error" id="priceError">Стоимость товара должна быть не менее 15 000₽</div>
+          <input type="range" id="priceSlider" class="sber-slider" min="15000" max="1500000" value="15000" step="1000" style="margin-top:8px" />
         </div>
         <div class="months-control">
           <div class="field-label">Срок рассрочки <span class="field-hint" id="monthsValue">3 месяца</span></div>
@@ -571,7 +571,7 @@
             <span class="input-currency">₽</span>
           </div>
           <div class="prepay-slider-wrap">
-            <input type="range" id="prepaySlider" class="sber-slider" min="0" max="0" step="100" value="0" style="margin-top:8px" />
+            <input type="range" id="prepaySlider" class="sber-slider" min="0" max="0" step="50" value="0" style="margin-top:8px" />
           </div>
           <div class="field-error" id="prepayError"></div>
         </div>
@@ -720,10 +720,10 @@
   const markupWithDown     = {3:9,4:12,5:15,6:18,7:20,8:22,9:24,10:26,11:28,12:30};
   const markupWithoutDown  = {3:12,4:16,5:20,6:24,7:26.5,8:29.5,9:32,10:34.5,11:37.5,12:40};
   const markupNoDownPayment= {3:13,4:17,5:21,6:25,7:27.5,8:30.5,9:33,10:35.5,11:38.5,12:41};
-  const tariffLimits = { with: {min:20000,max:1500000,label:'от 20 000 до 1 500 000 ₽'}, without: {min:20000,max:300000,label:'от 20 000 до 300 000 ₽'} };
-  const roundUpTo100 = v => Math.ceil(v / 100) * 100;
-  // Стандартный первый взнос — 25% от себестоимости, с округлением до 100 ₽ вверх.
-  const getDefaultPrepay = price => roundUpTo100(price * 0.25);
+  const tariffLimits = { with: {min:15000,max:1500000,label:'от 15 000 до 1 500 000 ₽'}, without: {min:15000,max:300000,label:'от 15 000 до 300 000 ₽'} };
+  const roundUpTo50 = v => Math.ceil(v / 50) * 50;
+  // Стандартный первый взнос — 25% от себестоимости, с округлением до 50 ₽ вверх.
+  const getDefaultPrepay = price => roundUpTo50(price * 0.25);
   const fmt = v => v.toLocaleString('ru-RU') + ' ₽';
   let selectedTariff = 'with';
 
@@ -782,7 +782,7 @@
     const max = parseInt(prepaySlider.max);
     const defaultPrepay = getDefaultPrepay(parseInt(priceEl.value.replace(/\D/g,'')) || 0);
     const val = parseInt(prepaySlider.value);
-    const magnetZone = Math.round((max - min) * 0.04);
+    const magnetZone = Math.round((max - min) * 0.025);
     if (Math.abs(val - defaultPrepay) <= magnetZone) {
       prepaySlider.value = defaultPrepay;
       prepayInput.value = defaultPrepay.toLocaleString('ru-RU');
@@ -813,10 +813,10 @@
     }
     const cursor = prepayInput.selectionStart;
     const oldLen = prepayInput.value.length;
-    let val = roundUpTo100(num);
+    let val = roundUpTo50(num);
     const priceRaw = parseInt(priceEl.value.replace(/\D/g, '')) || 0;
     const defaultPrepay = getDefaultPrepay(priceRaw);
-    const magnetZone = Math.round((max - min) * 0.04);
+    const magnetZone = Math.round((max - min) * 0.025);
     if (Math.abs(val - defaultPrepay) <= magnetZone) val = defaultPrepay;
     const formatted = val.toLocaleString('ru-RU');
     prepayInput.value = formatted;
@@ -937,11 +937,11 @@
     priceError.classList.remove('visible');
     togglePrepay(selectedTariff === 'with');
     const percent = selectedTariff === 'with' ? markupWithDown[months] : markupNoDownPayment[months];
-    const baseFinalCost = price * (1 + percent / 100);
+    const baseFinalCost = price * (100 + percent) / 100;
     let prepayment = 0, monthly = 0, finalCost = 0;
     if (selectedTariff === 'with') {
-      const minPrepay = roundUpTo100(price * 0.10);
-      const maxPrepay = price <= 100000 ? getDefaultPrepay(price) : roundUpTo100(price * 0.65);
+      const minPrepay = roundUpTo50(price * 0.10);
+      const maxPrepay = price <= 100000 ? getDefaultPrepay(price) : roundUpTo50(price * 0.65);
       const defaultPrepay = getDefaultPrepay(price);
       prepaySlider.min = minPrepay; prepaySlider.max = maxPrepay;
       if (resetPrepay) { prepaySlider.value = defaultPrepay; prepayInput.value = defaultPrepay.toLocaleString('ru-RU'); prepayError.classList.remove('visible'); }
@@ -949,14 +949,14 @@
       prepayment = parseInt(prepaySlider.value);
       if (prepayment === defaultPrepay) {
         const remaining = baseFinalCost - prepayment;
-        monthly = roundUpTo100(remaining / months); finalCost = monthly * months + prepayment;
+        monthly = roundUpTo50(remaining / months); finalCost = monthly * months + prepayment;
       } else {
         const remaining = price - prepayment;
-        const remainingWithMarkup = remaining * (1 + markupWithoutDown[months] / 100);
-        monthly = roundUpTo100(remainingWithMarkup / months); finalCost = monthly * months + prepayment;
+        const remainingWithMarkup = remaining * (100 + markupWithoutDown[months]) / 100;
+        monthly = roundUpTo50(remainingWithMarkup / months); finalCost = monthly * months + prepayment;
       }
     } else {
-      monthly = roundUpTo100(baseFinalCost / months); finalCost = monthly * months; prepayment = 0;
+      monthly = roundUpTo50(baseFinalCost / months); finalCost = monthly * months; prepayment = 0;
     }
     const markup = finalCost - price;
     const markupPct = Math.round((markup / price) * 1000) / 10;
