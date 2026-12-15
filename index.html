@@ -1015,7 +1015,7 @@
         if (pending !== controller) return;
         if (!Array.isArray(data.deals) || data.number !== keys.number) throw new Error();
         // Страница калькулятора не зависит от CRM. Представление загружается только после входа.
-        const {renderCabinet} = await import('https://crm-amana.ru/vendor/amana-cabinet/view.js?v=1');
+        const {renderCabinet} = await import('https://crm-amana.ru/vendor/amana-cabinet/view.js?v=2');
         if (pending !== controller) return;
         renderCabinet(byId('customerPortfolio'),data);
         byId('loginSection').style.display = 'none';
