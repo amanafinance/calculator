@@ -282,6 +282,9 @@
     .dashboard { display: none; }
     .dashboard.visible { display: block; }
     #customerPortfolio { margin: 18px 16px 20px; }
+    #customerPortfolio .ac-nav { position: sticky; top: 60px; z-index: 1; background: var(--surface); }
+    @media (min-width: 1000px) { #customerPortfolio .ac-nav { top: 72px; } }
+    #customerPortfolio .ac-back { background: var(--surface-raised); border: 1px solid var(--line); }
     #cabinetForm .login-field-label { color: var(--ink-muted); }
     .logout-btn { display: block; width: calc(100% - 32px); margin: 0 16px 8px; padding: 14px; background: transparent; color: var(--brand); border: 1.5px solid var(--line-strong); border-radius: var(--radius-md); font-family: var(--font-text); font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; }
     .refresh-btn { display: block; width: calc(100% - 32px); margin: 0 16px 16px; padding: 14px; background: var(--brand); color: #ffffff; border: none; border-radius: var(--radius-md); font-family: var(--font-text); font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; transition: opacity 0.2s; }
@@ -965,7 +968,7 @@
     const form = byId('cabinetForm'), dashboard = byId('dashboardSection');
     const login = byId('loginBtn'), refresh = byId('cabinetRefresh');
     const error = byId('loginError'), update = byId('cabinetUpdate');
-    let session = null, pending = null, expiry;
+    let session = null, pending = null, portfolio = null, expiry;
 
     function busy(value) {
       login.disabled = refresh.disabled = value;
@@ -976,6 +979,8 @@
       clearTimeout(expiry);
       if (pending) pending.abort();
       pending = session = null;
+      portfolio?.destroy();
+      portfolio = null;
       busy(false);
       form.reset();
       byId('loginSection').style.display = 'block';
@@ -1015,9 +1020,10 @@
         if (pending !== controller) return;
         if (!Array.isArray(data.deals) || data.number !== keys.number) throw new Error();
         // Страница калькулятора не зависит от CRM. Представление загружается только после входа.
-        const {renderCabinet} = await import('https://crm-amana.ru/vendor/amana-cabinet/view.js?v=2');
+        const {renderCabinet} = await import('https://crm-amana.ru/vendor/amana-cabinet/view.js?v=3');
         if (pending !== controller) return;
-        renderCabinet(byId('customerPortfolio'),data);
+        if (portfolio) portfolio.update(data);
+        else portfolio = renderCabinet(byId('customerPortfolio'),data,{browserBack:true});
         byId('loginSection').style.display = 'none';
         dashboard.classList.add('visible');
         const refreshed = !!session;
