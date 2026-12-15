@@ -269,13 +269,20 @@
     .login-title { font-size: 24px; font-weight: 800; color: var(--ink); margin-bottom: 6px; letter-spacing: -0.02em; }
     .login-sub { font-size: 14px; color: var(--ink-muted); margin-bottom: 24px; line-height: 1.45; }
     .login-field { margin-bottom: 16px; }
-    .login-field-label { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+    .login-field-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
     .login-input { width: 100%; padding: 14px 16px; font-family: var(--font-text); font-size: 16px; font-weight: 600; color: var(--ink); background: var(--surface-sunken); border: 2px solid transparent; border-radius: var(--radius-sm); outline: none; transition: border-color 0.2s var(--ease-out), background 0.2s var(--ease-out); }
     .login-input:focus { border-color: var(--brand); background: var(--surface-raised); box-shadow: 0 0 0 4px rgba(30,90,52,0.12); }
     .login-btn { width: 100%; padding: 16px; background: var(--brand); color: #ffffff; border: none; border-radius: var(--radius-md); font-family: var(--font-text); font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; transition: transform 0.16s var(--ease-out); }
     .login-btn:active { transform: scale(0.98); }
     .login-error { color: var(--danger); font-size: 14px; font-weight: 600; margin-top: 10px; text-align: center; display: none; }
     .login-error.visible { display: block; }
+    .cabinet-update { color: var(--ink-muted); margin: 14px 16px 0; font-size: 13px; text-align: center; }
+    .cabinet-update.error { color: var(--danger); }
+    #page-contract button:disabled { opacity: .65; cursor: wait; }
+    #page-contract .payment-info { min-width: 88px; }
+    #page-contract .payment-right { min-width: 0; overflow-wrap: anywhere; }
+    #page-contract .dash-stat { min-width: 0; }
+    #page-contract .dash-stat-value, #page-contract .dash-info-value { overflow-wrap: anywhere; }
     .dashboard { display: none; }
     .dashboard.visible { display: block; }
     .dash-card { background: var(--surface-raised); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); margin: 12px 16px; padding: 20px; }
@@ -313,8 +320,6 @@
     .logout-btn { display: block; width: calc(100% - 32px); margin: 0 16px 8px; padding: 14px; background: transparent; color: var(--brand); border: 1.5px solid var(--line-strong); border-radius: var(--radius-md); font-family: var(--font-text); font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; }
     .refresh-btn { display: block; width: calc(100% - 32px); margin: 0 16px 16px; padding: 14px; background: var(--brand); color: #ffffff; border: none; border-radius: var(--radius-md); font-family: var(--font-text); font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; transition: opacity 0.2s; }
     .refresh-btn:active { opacity: 0.85; }
-    .loader { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; display: none; }
-    .loader.visible { display: block; }
 
     /* ─── МЕНЮ ─── */
     .hamburger-btn {
@@ -677,34 +682,38 @@
     <div class="contract-page" style="padding-top:16px">
       <!-- ЛОГИН -->
       <div id="loginSection">
-        <div class="login-card">
+        <form class="login-card" id="cabinetForm" method="post" autocomplete="off">
           <div class="login-title">Вход в кабинет</div>
-          <div class="login-sub">Введите номер договора и ваш номер телефона</div>
+          <div class="login-sub">Введите данные договора и личный код. Код можно получить у продавца.</div>
           <div class="login-field">
-            <div class="login-field-label">Номер договора</div>
-            <input class="login-input" id="inputContract" type="text" placeholder="00000" autocomplete="off" />
+            <label class="login-field-label" for="inputContract">Номер договора</label>
+            <input class="login-input" id="inputContract" type="text" placeholder="26-0001" maxlength="24" required />
           </div>
           <div class="login-field">
-            <div class="login-field-label">Номер телефона</div>
-            <input class="login-input" id="inputPhone" type="tel" placeholder="8900-000-00-00" autocomplete="off" />
+            <label class="login-field-label" for="inputPhone">Телефон покупателя</label>
+            <input class="login-input" id="inputPhone" type="tel" placeholder="8 900 000 00 00" maxlength="28" required />
           </div>
-          <button class="login-btn" id="loginBtn" onclick="doLogin()">Войти</button>
-          <div class="login-error" id="loginError">Неверный номер договора или телефон</div>
-        </div>
+          <div class="login-field">
+            <label class="login-field-label" for="inputCode">Код доступа</label>
+            <input class="login-input" id="inputCode" type="password" placeholder="Код от продавца" maxlength="32" autocomplete="off" spellcheck="false" required />
+          </div>
+          <button type="submit" class="login-btn" id="loginBtn">Войти</button>
+          <div class="login-error" id="loginError" role="alert"></div>
+        </form>
       </div>
 
       <!-- ДАШБОРД -->
       <div id="dashboardSection" class="dashboard">
+        <div class="cabinet-update" id="cabinetUpdate" role="status"></div>
         <div class="dash-stats" id="dashStats"></div>
         <div class="dash-card" id="dashInfo"></div>
         <div class="dash-card">
           <div class="dash-card-title">График ежемесячных платежей</div>
           <div class="payments-list" id="paymentsList"></div>
         </div>
-        <button class="refresh-btn" onclick="doRefresh()">↻ Обновить данные</button>
-        <button class="logout-btn" onclick="doLogout()">Выйти из кабинета</button>
+        <button class="refresh-btn" id="cabinetRefresh" type="button">Обновить данные</button>
+        <button class="logout-btn" id="cabinetLogout" type="button">Выйти из кабинета</button>
       </div>
-      <div class="loader" id="loginLoader">Загружаем данные...</div>
     </div>
   </div><!-- /page-contract -->
 
@@ -712,9 +721,7 @@
 
 <script>
   // ═══ КОНФИГУРАЦИЯ ═══
-  const API_URL = 'https://script.google.com/macros/s/AKfycby_mXLveonAUOPBjKbdJMkaNocS60UwtOxjqhSZB4w3slFDTOPCS70UQQVnvqY4KRE9/exec';
-  var GLOBAL_CONTRACT = '';
-  var GLOBAL_PHONE = '';
+  const CABINET_URL = 'https://crm-amana.ru/api/amana/cabinet';
 
   // ═══ ДАННЫЕ ТАРИФОВ ═══
   const markupWithDown     = {3:9,4:12,5:15,6:18,7:20,8:22,9:24,10:26,11:28,12:30};
@@ -982,6 +989,7 @@
 
   // ═══ НАВИГАЦИЯ ═══
   function switchPage(page) {
+    if (page !== 'contract') doLogout();
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.getElementById('page-' + page).classList.add('active');
     document.querySelectorAll('.drawer-item').forEach(n => n.classList.remove('active'));
@@ -992,113 +1000,156 @@
   }
 
   // ═══ ЛИЧНЫЙ КАБИНЕТ ═══
-  function doLogin() {
-    var contract = document.getElementById('inputContract').value.trim();
-    var phone = document.getElementById('inputPhone').value.replace(/\D/g, '');
-    var err = document.getElementById('loginError');
-    var loader = document.getElementById('loginLoader');
-    err.classList.remove('visible');
-    if (!contract || phone.length < 10) {
-      err.textContent = 'Введите номер договора и номер телефона.';
-      err.classList.add('visible'); return;
+  // Данные входа живут только в открытой вкладке, до выхода или тайм-аута.
+  const doLogout = (function() {
+    const byId = id => document.getElementById(id);
+    const form = byId('cabinetForm'), dashboard = byId('dashboardSection');
+    const login = byId('loginBtn'), refresh = byId('cabinetRefresh');
+    const error = byId('loginError'), update = byId('cabinetUpdate');
+    let session = null, pending = null, expiry;
+
+    function busy(value) {
+      login.disabled = refresh.disabled = value;
+      login.textContent = value ? 'Загрузка…' : 'Войти';
+      refresh.textContent = value ? 'Обновляем…' : 'Обновить данные';
     }
-    loader.classList.add('visible');
-    document.getElementById('loginSection').style.opacity = '0.4';
-    fetch(API_URL + '?contract=' + encodeURIComponent(contract) + '&phone=' + encodeURIComponent(phone))
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        loader.classList.remove('visible');
-        document.getElementById('loginSection').style.opacity = '1';
-        if (data.error) { err.textContent = data.error; err.classList.add('visible'); return; }
-        GLOBAL_CONTRACT = contract; GLOBAL_PHONE = phone;
+    function logout() {
+      clearTimeout(expiry);
+      if (pending) pending.abort();
+      pending = session = null;
+      busy(false);
+      form.reset();
+      byId('loginSection').style.display = 'block';
+      dashboard.classList.remove('visible');
+      error.classList.remove('visible');
+      for (const id of ['dashStats','dashInfo','paymentsList','cabinetUpdate','loginError']) byId(id).replaceChildren();
+    }
+    function message(text) {
+      const field = session ? update : error;
+      field.textContent = text;
+      field.classList.add(session ? 'error' : 'visible');
+    }
+    async function load(keys) {
+      if (pending) return;
+      const controller = new AbortController();
+      pending = controller;
+      const timer = setTimeout(() => controller.abort(), 12000);
+      error.classList.remove('visible');
+      busy(true);
+      try {
+        const response = await fetch(CABINET_URL, {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(keys),
+          cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error', signal:controller.signal
+        });
+        if (pending !== controller) return;
+        if (response.status === 403) {
+          if (session) logout();
+          message('Проверьте номер договора, телефон и код. Если код устарел, обратитесь к продавцу.');
+          return;
+        }
+        if (response.status === 429) {
+          message('Слишком много попыток. Попробуйте через минуту.');
+          return;
+        }
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (pending !== controller) return;
+        if (!Array.isArray(data.payments) || data.payments.length !== data.months || !Number.isFinite(data.balance)) throw new Error();
         showDashboard(data);
-      })
-      .catch(function() {
-        loader.classList.remove('visible');
-        document.getElementById('loginSection').style.opacity = '1';
-        err.textContent = 'Ошибка соединения. Попробуйте позже.';
-        err.classList.add('visible');
-      });
-  }
+        session = keys;
+        form.reset();
+        update.classList.remove('error');
+        update.textContent = 'Обновлено в ' + new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+        clearTimeout(expiry);
+        expiry = setTimeout(() => { logout(); message('Время просмотра истекло. Войдите снова.'); }, 15 * 60 * 1000);
+        window.scrollTo(0,0);
+      } catch (_) {
+        if (pending !== controller) return;
+        message(session ? 'Не удалось обновить. Показаны прежние данные.' : 'Не удалось загрузить договор. Попробуйте позже.');
+      } finally {
+        clearTimeout(timer);
+        if (pending === controller) { pending = null; busy(false); }
+      }
+    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (session || pending) return;
+      const contract = byId('inputContract').value.trim().replace(/^№\s*/, '').replace(/[–‑—]/g, '-');
+      const phone = byId('inputPhone').value.trim();
+      const code = byId('inputCode').value.trim().toUpperCase().replace(/[\s-]/g, '');
+      if (!/^\d{2}-(?!0000$)(?:\d{4}|[1-9]\d{4,11})$/.test(contract)) {
+        message('Введите номер договора с годом, например 26-0001.');
+        return;
+      }
+      if (!/^(?:\+?7|8)?\d{10}$/.test(phone.replace(/[\s()-]/g,''))) {
+        message('Укажите мобильный телефон покупателя.');
+        return;
+      }
+      if (!/^[A-HJ-NP-Z2-9]{16}$/.test(code)) {
+        message('Введите 16 символов кода латинскими буквами и цифрами.');
+        return;
+      }
+      load({contract,phone,code});
+    });
+    refresh.addEventListener('click', () => { if (session) load(session); });
+    byId('cabinetLogout').addEventListener('click', logout);
+    window.addEventListener('pagehide', logout);
+    return logout;
+  })();
 
   function showDashboard(data) {
-    var allPayments = data.payments || [];
-    var term = parseInt(data.months) || allPayments.length;
-    var payments = allPayments.slice(0, term);
+    const payments = data.payments;
+    const paidCount = payments.filter(p => p.status === 'оплачен' || p.status === 'скидка').length;
+    const overdueSum = data.overdue;
+    const rub = amount => amount.toLocaleString('ru-RU',{maximumFractionDigits:2}) + ' ₽';
+    function element(tag, cls, text) {
+      const node = document.createElement(tag);
+      node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    const div = (cls,text) => element('div',cls,text);
+    function stat(label, value, highlight) {
+      const card = div('dash-stat' + (highlight ? ' highlight' : ''));
+      card.append(div('dash-stat-label',label), div('dash-stat-value',value));
+      return card;
+    }
+    const late = stat('Просрочка', rub(overdueSum));
+    if (overdueSum > 0) late.lastChild.style.color = 'var(--danger)';
+    if (payments.some(p => p.deferred && p.left > 0)) late.append(div('dash-stat-sub','С учётом отсрочек'));
+    const stats = [stat('Остаток долга',rub(data.balance),true),late,stat('Закрыто платежей',paidCount + ' из ' + payments.length)];
+    function row(label,value) {
+      const item = div('dash-info-row');
+      item.append(element('span','dash-info-label',label),element('span','dash-info-value',value));
+      return item;
+    }
+    const info = [
+      div('dash-card-title','Договор ' + data.contract),
+      row('Товар',data.product || '—'),row('Общая стоимость',rub(data.price)),
+      row('Первый взнос',rub(data.prepay)),row('Всего внесено с первым взносом',rub(data.received))
+    ];
+    if (data.discount > 0) info.push(row('Скидка',rub(data.discount)));
+    info.push(row('Срок',data.months + ' мес.'));
+    const rows = payments.map(p => {
+      let dot = 'upcoming', label = 'Ожидается';
+      if (p.status === 'оплачен') { dot = 'paid'; label = 'Оплачен'; }
+      else if (p.status === 'скидка') { dot = 'paid'; label = 'Погашен скидкой'; }
+      else if (p.status === 'частично_будущее') { dot = 'partial'; label = 'Внесено ' + rub(p.paid) + ' · осталось ' + rub(p.left); }
+      else if (p.status === 'частично') { dot = 'overdue'; label = 'Внесено ' + rub(p.paid) + ' · просрочено ' + rub(p.left); }
+      else if (p.status === 'просрочен') { dot = 'overdue'; label = 'Просрочен'; }
+      const item = div('payment-row'), left = div('payment-info'), right = div('payment-right');
+      left.append(div('payment-month',p.date), div('payment-status','Платёж ' + p.month));
+      if (p.deferred) left.append(div('payment-status','Дата перенесена'));
+      right.append(div('payment-amount',rub(p.amount)),div('payment-status ' + dot,label));
+      item.append(div('payment-dot ' + dot),left,right);
+      return item;
+    });
+    document.getElementById('dashStats').replaceChildren(...stats);
+    document.getElementById('dashInfo').replaceChildren(...info);
+    document.getElementById('paymentsList').replaceChildren(...rows);
     document.getElementById('loginSection').style.display = 'none';
     document.getElementById('dashboardSection').classList.add('visible');
-    var paidCount = payments.filter(function(p){ return p.status === 'оплачен'; }).length;
-    var overdueSum = 0;
-    payments.forEach(function(p) {
-      if (p.status === 'просрочен' || p.status === 'частично') overdueSum += (p.amount - p.paid);
-    });
-    document.getElementById('dashStats').innerHTML =
-      '<div class="dash-stat highlight"><div class="dash-stat-label">Остаток долга</div><div class="dash-stat-value">' + fmtNum(data.balance) + ' ₽</div></div>' +
-      '<div class="dash-stat" style="' + (overdueSum > 0 ? 'border:2px solid #e84245' : '') + '"><div class="dash-stat-label" style="' + (overdueSum > 0 ? 'color:#e84245' : '') + '">Просрочка</div><div class="dash-stat-value" style="' + (overdueSum > 0 ? 'color:#e84245' : '') + '">' + fmtNum(overdueSum) + ' ₽</div><div class="dash-stat-sub">' + (overdueSum > 0 ? 'Требует оплаты' : 'Просрочек нет') + '</div></div>' +
-      '<div class="dash-stat"><div class="dash-stat-label">Оплачено</div><div class="dash-stat-value">' + paidCount + ' из ' + payments.length + '</div><div class="dash-stat-sub">платежей</div></div>';
-    document.getElementById('dashInfo').innerHTML =
-      '<div class="dash-card-title">Договор ' + esc(data.contract) + '</div>' +
-      row('Клиент', data.name) +
-      (data.guarantor ? row('Поручитель', data.guarantor) : '') +
-      row('Товар', data.product) +
-      row('Общая стоимость', fmtNum(data.price) + ' ₽') +
-      row('Первый взнос', fmtNum(data.prepay) + ' ₽') +
-      row('Срок', data.months + ' мес.');
-    var html = '';
-    payments.forEach(function(p) {
-      var dotClass, statusLabel;
-      if (p.status === 'оплачен') { dotClass = 'paid'; statusLabel = 'Оплачен'; }
-      else if (p.status === 'частично_будущее') { dotClass = 'partial'; statusLabel = 'Частично оплачен (' + fmtNum(p.paid) + ' из ' + fmtNum(p.amount) + ' ₽)'; }
-      else if (p.status === 'частично') { dotClass = 'overdue'; statusLabel = 'Частично просрочен (' + fmtNum(p.amount - p.paid) + ' из ' + fmtNum(p.amount) + ' ₽)'; }
-      else if (p.status === 'просрочен') { dotClass = 'overdue'; statusLabel = 'Просрочен'; }
-      else { dotClass = 'upcoming'; statusLabel = 'Ожидается'; }
-      html += '<div class="payment-row"><div class="payment-dot ' + dotClass + '"></div><div class="payment-info"><div class="payment-month">' + esc(p.month) + '</div></div><div class="payment-right"><div class="payment-amount">' + fmtNum(p.amount) + ' ₽</div><div class="payment-status ' + dotClass + '">' + statusLabel + '</div></div></div>';
-    });
-    document.getElementById('paymentsList').innerHTML = html || '<div style="color:#9ba4a8;font-size:13px;padding:10px 0">Платежей нет</div>';
   }
-
-  function doLogout() {
-    document.getElementById('loginSection').style.display = 'block';
-    document.getElementById('loginSection').style.opacity = '1';
-    document.getElementById('dashboardSection').classList.remove('visible');
-    document.getElementById('inputContract').value = '';
-    document.getElementById('inputPhone').value = '';
-    document.getElementById('loginError').classList.remove('visible');
-    document.getElementById('dashStats').innerHTML = '';
-    document.getElementById('dashInfo').innerHTML = '';
-    document.getElementById('paymentsList').innerHTML = '';
-    GLOBAL_CONTRACT = ''; GLOBAL_PHONE = '';
-  }
-
-  function doRefresh() {
-    var contract = GLOBAL_CONTRACT || document.getElementById('inputContract').value.trim();
-    var phone = GLOBAL_PHONE || document.getElementById('inputPhone').value.replace(/\D/g, '');
-    var btn = document.querySelector('.refresh-btn');
-    if (!contract || !phone) return;
-    btn.textContent = 'Загрузка...'; btn.disabled = true;
-    fetch(API_URL + '?contract=' + encodeURIComponent(contract) + '&phone=' + encodeURIComponent(phone))
-      .then(function(r){ return r.json(); })
-      .then(function(data) {
-        btn.textContent = '↻ Обновить данные'; btn.disabled = false;
-        if (data.error) return;
-        GLOBAL_CONTRACT = contract; GLOBAL_PHONE = phone;
-        showDashboard(data);
-      })
-      .catch(function() { btn.textContent = '↻ Обновить данные'; btn.disabled = false; });
-  }
-
-  function row(label, val) {
-    return '<div class="dash-info-row"><span class="dash-info-label">' + label + '</span><span class="dash-info-value">' + esc(val || '—') + '</span></div>';
-  }
-  // данные из таблицы вставляем как текст, а не как HTML
-  function esc(v) {
-    return String(v).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
-  }
-  function fmtNum(n) { return (parseFloat(n) || 0).toLocaleString('ru-RU'); }
-
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter' && document.getElementById('page-contract').classList.contains('active')) doLogin();
-  });
 
   // ═══ ИНИЦИАЛИЗАЦИЯ ═══
   calculate(true);
