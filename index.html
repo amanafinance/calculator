@@ -279,44 +279,10 @@
     .cabinet-update { color: var(--ink-muted); margin: 14px 16px 0; font-size: 13px; text-align: center; }
     .cabinet-update.error { color: var(--danger); }
     #page-contract button:disabled { opacity: .65; cursor: wait; }
-    #page-contract .payment-info { min-width: 88px; }
-    #page-contract .payment-right { min-width: 0; overflow-wrap: anywhere; }
-    #page-contract .dash-stat { min-width: 0; }
-    #page-contract .dash-stat-value, #page-contract .dash-info-value { overflow-wrap: anywhere; }
     .dashboard { display: none; }
     .dashboard.visible { display: block; }
-    .dash-card { background: var(--surface-raised); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); margin: 12px 16px; padding: 20px; }
-    .dash-card-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
-    .dash-info-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-    .dash-info-row:last-child { border-bottom: none; }
-    .dash-info-label { font-size: 14px; color: var(--ink-muted); font-weight: 500; }
-    .dash-info-value { font-size: 14px; font-weight: 700; color: var(--ink); text-align: right; }
-    .dash-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 16px 0; font-variant-numeric: tabular-nums; }
-    .dash-stat { background: var(--surface-raised); border-radius: var(--radius-md); padding: 14px; box-shadow: var(--shadow-sm); }
-    .dash-stat.highlight { background: var(--forest); grid-column: 1 / -1; }
-    .dash-stat-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
-    .dash-stat.highlight .dash-stat-label { color: rgba(255,255,255,0.75); }
-    .dash-stat-value { font-size: 20px; font-weight: 800; color: var(--brand); letter-spacing: -0.02em; }
-    .dash-stat.highlight .dash-stat-value { color: #ffffff; font-size: 30px; }
-    .dash-stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-    .dash-stat.highlight .dash-stat-sub { color: rgba(255,255,255,0.75); }
-    .payments-list { margin: 0; }
-    .payment-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-    .payment-row:last-child { border-bottom: none; }
-    .payment-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .payment-dot.paid { background: var(--brand); }
-    .payment-dot.overdue { background: var(--danger); }
-    .payment-dot.upcoming { background: var(--line-strong); }
-    .payment-dot.partial { background: #d98a00; }
-    .payment-info { flex: 1; }
-    .payment-month { font-size: 14px; font-weight: 700; color: var(--ink); }
-    .payment-right { text-align: right; }
-    .payment-amount { font-size: 15px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .payment-status { font-size: 12px; font-weight: 600; margin-top: 2px; }
-    .payment-status.paid { color: var(--brand); }
-    .payment-status.overdue { color: var(--danger); }
-    .payment-status.upcoming { color: var(--text-muted); }
-    .payment-status.partial { color: var(--warning); }
+    #customerPortfolio { margin: 18px 16px 20px; }
+    #cabinetForm .login-field-label { color: var(--ink-muted); }
     .logout-btn { display: block; width: calc(100% - 32px); margin: 0 16px 8px; padding: 14px; background: transparent; color: var(--brand); border: 1.5px solid var(--line-strong); border-radius: var(--radius-md); font-family: var(--font-text); font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; }
     .refresh-btn { display: block; width: calc(100% - 32px); margin: 0 16px 16px; padding: 14px; background: var(--brand); color: #ffffff; border: none; border-radius: var(--radius-md); font-family: var(--font-text); font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; transition: opacity 0.2s; }
     .refresh-btn:active { opacity: 0.85; }
@@ -430,9 +396,7 @@
       .contract-page { max-width: 760px; margin: 0 auto; padding-bottom: 60px; }
       .login-card { max-width: 480px; margin: 40px auto 0; padding: 36px; }
       .login-title { font-size: 28px; }
-      .dash-stats { grid-template-columns: repeat(3, 1fr); margin: 24px 0 0; }
-      .dash-stat.highlight { grid-column: auto; }
-      .dash-card { margin: 14px 0; padding: 24px; }
+      #customerPortfolio { margin-top: 24px; }
       .refresh-btn, .logout-btn { width: 100%; margin-left: 0; margin-right: 0; }
       .refresh-btn { margin-bottom: 10px; }
 
@@ -677,17 +641,17 @@
       </div>
     </div>
   </div>
-  <!-- ═══════════ СТРАНИЦА «МОЙ ДОГОВОР» ═══════════ -->
+  <!-- ═══════════ СТРАНИЦА «ЛИЧНЫЙ КАБИНЕТ» ═══════════ -->
   <div class="page" id="page-contract">
     <div class="contract-page" style="padding-top:16px">
       <!-- ЛОГИН -->
       <div id="loginSection">
         <form class="login-card" id="cabinetForm" method="post" autocomplete="off">
           <div class="login-title">Вход в кабинет</div>
-          <div class="login-sub">Введите данные договора и личный код. Код можно получить у продавца.</div>
+          <div class="login-sub">Здесь собраны все ваши рассрочки. Номер клиента и код доступа можно получить у продавца.</div>
           <div class="login-field">
-            <label class="login-field-label" for="inputContract">Номер договора</label>
-            <input class="login-input" id="inputContract" type="text" placeholder="26-0001" maxlength="24" required />
+            <label class="login-field-label" for="inputCustomer">Номер клиента</label>
+            <input class="login-input" id="inputCustomer" type="text" placeholder="К-00010" autocapitalize="characters" spellcheck="false" maxlength="24" required />
           </div>
           <div class="login-field">
             <label class="login-field-label" for="inputPhone">Телефон покупателя</label>
@@ -705,12 +669,7 @@
       <!-- ДАШБОРД -->
       <div id="dashboardSection" class="dashboard">
         <div class="cabinet-update" id="cabinetUpdate" role="status"></div>
-        <div class="dash-stats" id="dashStats"></div>
-        <div class="dash-card" id="dashInfo"></div>
-        <div class="dash-card">
-          <div class="dash-card-title">График ежемесячных платежей</div>
-          <div class="payments-list" id="paymentsList"></div>
-        </div>
+        <div id="customerPortfolio"></div>
         <button class="refresh-btn" id="cabinetRefresh" type="button">Обновить данные</button>
         <button class="logout-btn" id="cabinetLogout" type="button">Выйти из кабинета</button>
       </div>
@@ -1022,7 +981,7 @@
       byId('loginSection').style.display = 'block';
       dashboard.classList.remove('visible');
       error.classList.remove('visible');
-      for (const id of ['dashStats','dashInfo','paymentsList','cabinetUpdate','loginError']) byId(id).replaceChildren();
+      for (const id of ['customerPortfolio','cabinetUpdate','loginError']) byId(id).replaceChildren();
     }
     function message(text) {
       const field = session ? update : error;
@@ -1044,7 +1003,7 @@
         if (pending !== controller) return;
         if (response.status === 403) {
           if (session) logout();
-          message('Проверьте номер договора, телефон и код. Если код устарел, обратитесь к продавцу.');
+          message('Проверьте номер клиента, телефон и код. Если у вас код для отдельного договора, запросите у продавца новый код клиента.');
           return;
         }
         if (response.status === 429) {
@@ -1054,18 +1013,24 @@
         if (!response.ok) throw new Error();
         const data = await response.json();
         if (pending !== controller) return;
-        if (!Array.isArray(data.payments) || data.payments.length !== data.months || !Number.isFinite(data.balance)) throw new Error();
-        showDashboard(data);
+        if (!Array.isArray(data.deals) || data.number !== keys.number) throw new Error();
+        // Страница калькулятора не зависит от CRM. Представление загружается только после входа.
+        const {renderCabinet} = await import('https://crm-amana.ru/vendor/amana-cabinet/view.js?v=1');
+        if (pending !== controller) return;
+        renderCabinet(byId('customerPortfolio'),data);
+        byId('loginSection').style.display = 'none';
+        dashboard.classList.add('visible');
+        const refreshed = !!session;
         session = keys;
         form.reset();
         update.classList.remove('error');
         update.textContent = 'Обновлено в ' + new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
         clearTimeout(expiry);
         expiry = setTimeout(() => { logout(); message('Время просмотра истекло. Войдите снова.'); }, 15 * 60 * 1000);
-        window.scrollTo(0,0);
+        if (!refreshed) window.scrollTo(0,0);
       } catch (_) {
         if (pending !== controller) return;
-        message(session ? 'Не удалось обновить. Показаны прежние данные.' : 'Не удалось загрузить договор. Попробуйте позже.');
+        message(session ? 'Не удалось обновить. Показаны прежние данные.' : 'Не удалось загрузить рассрочки. Попробуйте позже.');
       } finally {
         clearTimeout(timer);
         if (pending === controller) { pending = null; busy(false); }
@@ -1074,11 +1039,12 @@
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (session || pending) return;
-      const contract = byId('inputContract').value.trim().replace(/^№\s*/, '').replace(/[–‑—]/g, '-');
+      const customer = byId('inputCustomer').value.trim().replace(/\s/g,'').replace(/[–‑—]/g, '-');
+      const match = /^(?:[KК]-?)?(\d{5,18})$/i.exec(customer);
       const phone = byId('inputPhone').value.trim();
       const code = byId('inputCode').value.trim().toUpperCase().replace(/[\s-]/g, '');
-      if (!/^\d{2}-(?!0000$)(?:\d{4}|[1-9]\d{4,11})$/.test(contract)) {
-        message('Введите номер договора с годом, например 26-0001.');
+      if (!match || !/[1-9]/.test(match[1])) {
+        message('Введите номер клиента, например К-00010. Он указан в карточке клиента у продавца.');
         return;
       }
       if (!/^(?:\+?7|8)?\d{10}$/.test(phone.replace(/[\s()-]/g,''))) {
@@ -1089,67 +1055,13 @@
         message('Введите 16 символов кода латинскими буквами и цифрами.');
         return;
       }
-      load({contract,phone,code});
+      load({number:'К-'+match[1],phone,code});
     });
     refresh.addEventListener('click', () => { if (session) load(session); });
     byId('cabinetLogout').addEventListener('click', logout);
     window.addEventListener('pagehide', logout);
     return logout;
   })();
-
-  function showDashboard(data) {
-    const payments = data.payments;
-    const paidCount = payments.filter(p => p.status === 'оплачен' || p.status === 'скидка').length;
-    const overdueSum = data.overdue;
-    const rub = amount => amount.toLocaleString('ru-RU',{maximumFractionDigits:2}) + ' ₽';
-    function element(tag, cls, text) {
-      const node = document.createElement(tag);
-      node.className = cls;
-      if (text !== undefined) node.textContent = text;
-      return node;
-    }
-    const div = (cls,text) => element('div',cls,text);
-    function stat(label, value, highlight) {
-      const card = div('dash-stat' + (highlight ? ' highlight' : ''));
-      card.append(div('dash-stat-label',label), div('dash-stat-value',value));
-      return card;
-    }
-    const late = stat('Просрочка', rub(overdueSum));
-    if (overdueSum > 0) late.lastChild.style.color = 'var(--danger)';
-    if (payments.some(p => p.deferred && p.left > 0)) late.append(div('dash-stat-sub','С учётом отсрочек'));
-    const stats = [stat('Остаток долга',rub(data.balance),true),late,stat('Закрыто платежей',paidCount + ' из ' + payments.length)];
-    function row(label,value) {
-      const item = div('dash-info-row');
-      item.append(element('span','dash-info-label',label),element('span','dash-info-value',value));
-      return item;
-    }
-    const info = [
-      div('dash-card-title','Договор ' + data.contract),
-      row('Товар',data.product || '—'),row('Общая стоимость',rub(data.price)),
-      row('Первый взнос',rub(data.prepay)),row('Всего внесено с первым взносом',rub(data.received))
-    ];
-    if (data.discount > 0) info.push(row('Скидка',rub(data.discount)));
-    info.push(row('Срок',data.months + ' мес.'));
-    const rows = payments.map(p => {
-      let dot = 'upcoming', label = 'Ожидается';
-      if (p.status === 'оплачен') { dot = 'paid'; label = 'Оплачен'; }
-      else if (p.status === 'скидка') { dot = 'paid'; label = 'Погашен скидкой'; }
-      else if (p.status === 'частично_будущее') { dot = 'partial'; label = 'Внесено ' + rub(p.paid) + ' · осталось ' + rub(p.left); }
-      else if (p.status === 'частично') { dot = 'overdue'; label = 'Внесено ' + rub(p.paid) + ' · просрочено ' + rub(p.left); }
-      else if (p.status === 'просрочен') { dot = 'overdue'; label = 'Просрочен'; }
-      const item = div('payment-row'), left = div('payment-info'), right = div('payment-right');
-      left.append(div('payment-month',p.date), div('payment-status','Платёж ' + p.month));
-      if (p.deferred) left.append(div('payment-status','Дата перенесена'));
-      right.append(div('payment-amount',rub(p.amount)),div('payment-status ' + dot,label));
-      item.append(div('payment-dot ' + dot),left,right);
-      return item;
-    });
-    document.getElementById('dashStats').replaceChildren(...stats);
-    document.getElementById('dashInfo').replaceChildren(...info);
-    document.getElementById('paymentsList').replaceChildren(...rows);
-    document.getElementById('loginSection').style.display = 'none';
-    document.getElementById('dashboardSection').classList.add('visible');
-  }
 
   // ═══ ИНИЦИАЛИЗАЦИЯ ═══
   calculate(true);
